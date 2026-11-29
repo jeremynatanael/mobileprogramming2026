@@ -2,6 +2,7 @@ package com.learntospell.myapplication;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -33,11 +35,13 @@ public class LoadingActivity extends AppCompatActivity {
     }
 
     private void siapkanSoal() {
-        List<String> kandidat = new ArrayList<>();
-        bacaKataDariFile(R.raw.vocab_easy, kandidat);
-        bacaKataDariFile(R.raw.vocab_medium, kandidat);
-        bacaKataDariFile(R.raw.vocab_difficult, kandidat);
-        Collections.shuffle(kandidat);
+        Map<String, List<String>> kandidat = new LinkedHashMap<>();
+        kandidat.put("noun", bacaDaftarKata(R.raw.noun));
+        kandidat.put("verb", bacaDaftarKata(R.raw.verb));
+        kandidat.put("adjective", bacaDaftarKata(R.raw.adjective));
+        for (List<String> daftar : kandidat.values()) {
+            Collections.shuffle(daftar);
+        }
 
         pembentukSoal = new QuestionPool();
         pembentukSoal.build(kandidat, new QuestionPool.Listener() {
@@ -53,19 +57,12 @@ public class LoadingActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onSelesai(boolean berhasil, Map<String, List<QuestionWord>> kelompok, int jumlahRequest) {
-                Map<String, List<QuestionWord>> kelompokValid = new HashMap<>();
-                if (kelompok != null) {
-                    for (Map.Entry<String, List<QuestionWord>> entry : kelompok.entrySet()) {
-                        // Ganti WordGrouper.MIN_PER_KELOMPOK menjadi angka 5
-                        if (entry.getValue() != null && entry.getValue().size() >= 5) {
-                            kelompokValid.put(entry.getKey(), entry.getValue());
-                        }
-                    }
-                }
+            public void onSelesai(boolean berhasil, Map<String, List<QuestionWord>> kelompok,
+                                  int jumlahRequest) {
+                Log.d("TES_KELOMPOK", "berhasil=" + berhasil + ", request=" + jumlahRequest);
 
-                if (berhasil && !kelompokValid.isEmpty()) {
-                    cacheKelompokOnline = kelompokValid;
+                if (berhasil && kelompok != null) {
+                    cacheKelompokOnline = kelompok;      // noun, verb, adjective selalu ada
                     cacheModeOffline = false;
                     pesanOffline = "";
                 } else {
@@ -79,15 +76,16 @@ public class LoadingActivity extends AppCompatActivity {
         });
     }
 
-    private void bacaKataDariFile(int resourceId, List<String> tujuan) {
+    // Satu kata per baris, tanpa tab
+    private List<String> bacaDaftarKata(int resourceId) {
+        List<String> hasil = new ArrayList<>();
         Scanner scan = new Scanner(getResources().openRawResource(resourceId));
         while (scan.hasNextLine()) {
-            String[] t = scan.nextLine().split("\t");
-            if (t.length >= 2) {
-                tujuan.add(t[0].trim());
-            }
+            String k = scan.nextLine().trim();
+            if (!k.isEmpty()) hasil.add(k);
         }
         scan.close();
+        return hasil;
     }
 
     private void pindahKeMainActivity() {

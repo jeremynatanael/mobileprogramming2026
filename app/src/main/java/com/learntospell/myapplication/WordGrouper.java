@@ -1,14 +1,15 @@
 package com.learntospell.myapplication;
 
+import android.util.Log;
+
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public class WordGrouper {
-    private static final String[] JENIS_DIPAKAI = {"noun", "verb", "adjective"};
+    public static final String[] JENIS_DIPAKAI = {"noun", "verb", "adjective"};
 
     public static Map<String, List<QuestionWord>> buatKosong() {
         Map<String, List<QuestionWord>> kelompok = new LinkedHashMap<>();
@@ -16,32 +17,47 @@ public class WordGrouper {
         return kelompok;
     }
 
-    public static void tambah(WordEntry entry, Map<String, List<QuestionWord>> kelompok, Set<String> sudahAda, int target) {
-        if (entry.word == null || entry.meanings == null) return;
-        String audio = cariAudio(entry);
-
-        for (Meaning m : entry.meanings) {
-            if (m.partOfSpeech == null) continue;
-            String jenis = m.partOfSpeech.toLowerCase();
-            List<QuestionWord> daftar = kelompok.get(jenis);
-            if (daftar == null || daftar.size() >= target) continue; //jenis lain diabaikan
-
-            String kunci = entry.word.toLowerCase() + " | " + jenis;
-            if (sudahAda.contains(kunci)) continue; //hindari duplikat
-
-            QuestionWord q = buatSoal(entry.word, jenis, audio, m);
-            if (q != null) {
-                daftar.add(q);
-                sudahAda.add(kunci);
-            }
-        }
-    }
-
     public static boolean semuaPenuh(Map<String, List<QuestionWord>> kelompok, int target) {
         for (List<QuestionWord> daftar : kelompok.values()) {
             if (daftar.size() < target) return false;
         }
         return true;
+    }
+
+    public static void tambahUntuk(WordEntry entry, String jenis,
+                                   Map<String, List<QuestionWord>> kelompok,
+                                   Set<String> sudahAda, int target) {
+        if (entry == null || entry.word == null) {
+            Log.d("TES_GROUP", "entry kosong atau tanpa word");
+            return;
+        }
+        if (entry.meanings == null || entry.meanings.isEmpty()) {
+            Log.d("TES_GROUP", entry.word + ": tanpa meanings");
+            return;
+        }
+        List<QuestionWord> daftar = kelompok.get(jenis);
+        if (daftar == null || daftar.size() >= target) return;
+
+        String kunci = entry.word.toLowerCase();
+        if (sudahAda.contains(kunci)) return;            // satu kata hanya di satu kelompok
+
+        boolean adaJenis = false;
+        StringBuilder jenisAda = new StringBuilder();
+        for (Meaning m : entry.meanings) {
+            jenisAda.append(m.partOfSpeech).append(' ');
+            if (m.partOfSpeech == null || !m.partOfSpeech.equalsIgnoreCase(jenis)) continue;
+            adaJenis = true;
+            QuestionWord q = buatSoal(entry.word, jenis, cariAudio(entry), m);
+            if (q != null) {
+                daftar.add(q);
+                sudahAda.add(kunci);
+                Log.d("TES_GROUP", entry.word + " DITERIMA sebagai " + jenis);
+                return;
+            }
+        }
+        Log.d("TES_GROUP", entry.word + " (" + jenis + ") DITOLAK: "
+                + (adaJenis ? "tanpa definisi" : "tidak punya arti " + jenis
+                + ", jenis yang ada: " + jenisAda));
     }
 
     private static QuestionWord buatSoal(String word, String jenis, String audio, Meaning m) {
