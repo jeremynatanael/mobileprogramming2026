@@ -108,6 +108,17 @@ public class MainActivity extends AppCompatActivity {
         textPenjelasanKata = findViewById(R.id.textPenjelasanKata);
         textContoh = findViewById(R.id.textContoh);
 
+        btnHint = findViewById(R.id.btnHint);
+        textHint = findViewById(R.id.textHint);
+        hintManager = new HintManager(this);
+
+        btnHint.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bukaHint();
+            }
+        });
+
         rvOpsi.setLayoutManager(new LinearLayoutManager(this));
         adapter = new OpsiAdapter(new OpsiAdapter.OnOpsiClickListener() {
             @Override
