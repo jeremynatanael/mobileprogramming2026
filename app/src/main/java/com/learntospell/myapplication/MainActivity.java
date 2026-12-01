@@ -363,6 +363,7 @@ public class MainActivity extends AppCompatActivity {
         soalKe = 0;
         skorBenar = 0;
         skorSalah = 0;
+        hintManager.resetSesi();
         letsPlay();
     }
 
