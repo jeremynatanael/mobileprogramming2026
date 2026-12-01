@@ -149,6 +149,28 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/vocab" />
 
+        <Button
+            android:id="@+id/btnHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hint"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/hasil" />
+
+        <TextView
+            android:id="@+id/textHint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="8dp"
+            android:textSize="14sp"
+            android:textStyle="italic"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnHint" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/opsi"
             android:layout_width="0dp"
@@ -158,7 +180,7 @@
             app:layout_constraintBottom_toTopOf="@id/panelPenjelasan"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/hasil" />
+            app:layout_constraintTop_toBottomOf="@id/textHint" />
 
         <!-- Panel Penjelasan (kata, jenis kata, contoh kalimat + slot tombol Orang C) -->
         <LinearLayout
