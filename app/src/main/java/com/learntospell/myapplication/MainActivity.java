@@ -475,6 +475,9 @@ public class MainActivity extends AppCompatActivity {
     private void tampilkanPanelPenjelasan() {
         if (modeOffline) {
             panelPenjelasan.setVisibility(View.GONE);
+            hintSudahDibuka = false;
+            textHint.setVisibility(View.GONE);
+            perbaruiTombolHint();
             return;
         }
 
