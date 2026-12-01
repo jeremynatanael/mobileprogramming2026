@@ -435,6 +435,34 @@ public class MainActivity extends AppCompatActivity {
         tampilkanPanelPenjelasan();
     }
 
+    private void bukaHint() {
+        if (sudahDijawab || hintSudahDibuka) return;
+
+        String teks = HintManager.buatTeksHint(infoSoalOnline.get(soal));
+        if (teks == null) {
+            textHint.setText("Hint tidak tersedia untuk soal ini.");
+            textHint.setVisibility(View.VISIBLE);
+            return; // jatah tidak dikurangi
+        }
+
+        if (hintManager.pakaiHint()) {
+            hintSudahDibuka = true;
+            textHint.setText(teks);
+            textHint.setVisibility(View.VISIBLE);
+        }
+        perbaruiTombolHint();
+    }
+
+    private void perbaruiTombolHint() {
+        if (modeOffline) {
+            btnHint.setVisibility(View.GONE);
+            return;
+        }
+        btnHint.setVisibility(View.VISIBLE);
+        btnHint.setText("Hint (" + hintManager.getSisaHint() + ")");
+        btnHint.setEnabled(!sudahDijawab && !hintSudahDibuka && hintManager.getSisaHint() > 0);
+    }
+
     private void waktuHabis() {
         sudahDijawab = true;
         skorSalah++;
