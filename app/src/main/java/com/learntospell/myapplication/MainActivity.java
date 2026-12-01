@@ -26,6 +26,12 @@ import java.util.Scanner;
 
 public class MainActivity extends AppCompatActivity {
 
+    //Hint
+    private Button btnHint;
+    private TextView textHint;
+    private HintManager hintManager;
+    private boolean hintSudahDibuka = false;
+
     private HashMap<String, String> kamusEasy, kamusMedium, kamusDifficult, kamus;
     private ArrayList<String> kataEasy, kataMedium, kataDifficult, kata;
     private HashMap<String, QuestionWord> infoSoalOnline = new HashMap<>();
