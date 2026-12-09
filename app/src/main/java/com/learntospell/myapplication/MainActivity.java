@@ -1,5 +1,7 @@
 package com.learntospell.myapplication;
 
+import android.widget.ProgressBar;
+import android.widget.Toast;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CountDownTimer;
