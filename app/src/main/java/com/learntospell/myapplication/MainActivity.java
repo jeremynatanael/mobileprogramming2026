@@ -553,8 +553,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        resetTombolAudio();
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
+        audioPlayer.berhenti();
     }
 
     @Override
