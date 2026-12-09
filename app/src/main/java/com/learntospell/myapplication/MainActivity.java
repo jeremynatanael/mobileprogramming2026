@@ -33,6 +33,10 @@ public class MainActivity extends AppCompatActivity {
     private TextView textHint;
     private HintManager hintManager;
     private boolean hintSudahDibuka = false;
+    // Audio
+    private Button btnAudio;
+    private ProgressBar progressAudio;
+    private AudioPlayer audioPlayer;
 
     private HashMap<String, String> kamusEasy, kamusMedium, kamusDifficult, kamus;
     private ArrayList<String> kataEasy, kataMedium, kataDifficult, kata;
