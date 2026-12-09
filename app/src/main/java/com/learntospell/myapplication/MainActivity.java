@@ -120,6 +120,44 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        btnAudio = findViewById(R.id.btnAudio);
+        progressAudio = findViewById(R.id.progressAudio);
+
+        audioPlayer = new AudioPlayer(new AudioPlayer.Listener() {
+            @Override
+            public void onMemuat() {
+                progressAudio.setVisibility(View.VISIBLE);
+                btnAudio.setEnabled(false);
+            }
+
+            @Override
+            public void onMulaiMain() {
+                progressAudio.setVisibility(View.GONE);
+                btnAudio.setEnabled(true);
+                btnAudio.setText("Putar ulang");
+            }
+
+            @Override
+            public void onGagal() {
+                progressAudio.setVisibility(View.GONE);
+                btnAudio.setEnabled(true);
+                btnAudio.setText("Putar pelafalan");
+                Toast.makeText(MainActivity.this,
+                        "Audio tidak bisa diputar. Periksa koneksi internet.",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnAudio.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                QuestionWord qw = infoSoalOnline.get(soal);
+                if (qw != null && qw.audioUrl != null) {
+                    audioPlayer.putar(qw.audioUrl);
+                }
+            }
+        });
+
         rvOpsi.setLayoutManager(new LinearLayoutManager(this));
         adapter = new OpsiAdapter(new OpsiAdapter.OnOpsiClickListener() {
             @Override
