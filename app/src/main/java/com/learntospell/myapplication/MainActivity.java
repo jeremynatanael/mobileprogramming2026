@@ -364,6 +364,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (soalKe < JUMLAH_SOAL) {
             sudahDijawab = false;
+            resetTombolAudio();   // soal baru: hentikan audio soal lama
             opsiJawaban = new ArrayList<>();
             soal = null;
             textHasil.setText("");
@@ -437,6 +438,13 @@ public class MainActivity extends AppCompatActivity {
         btnHint.setEnabled(!sudahDijawab && !hintSudahDibuka && hintManager.getSisaHint() > 0);
     }
 
+    private void resetTombolAudio() {
+        audioPlayer.berhenti();
+        progressAudio.setVisibility(View.GONE);
+        btnAudio.setEnabled(true);
+        btnAudio.setText("Putar pelafalan");
+    }
+
     private void waktuHabis() {
         sudahDijawab = true;
         skorSalah++;
@@ -466,6 +474,8 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 textContoh.setVisibility(View.GONE);
             }
+            boolean adaAudio = qw.audioUrl != null && !qw.audioUrl.trim().isEmpty();
+            btnAudio.setVisibility(adaAudio ? View.VISIBLE : View.GONE);
         }
     }
 
