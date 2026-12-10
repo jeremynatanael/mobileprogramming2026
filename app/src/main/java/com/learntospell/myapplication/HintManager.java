@@ -82,16 +82,15 @@ public class HintManager {
         if (qw == null) return null;
 
         // 1. Prioritas pertama: sinonim
+        if (qw.example != null && !qw.example.trim().isEmpty()) {
+            return "Hint: \"" + samarkanKata(qw.example, qw.word) + "\"";
+        }
+        // 2. Cadangan: contoh kalimat, kata jawaban diganti ____
         if (qw.synonym != null && !qw.synonym.trim().isEmpty()) {
             return "Hint (sinonim): " + qw.synonym;
         }
 
-        // 2. Cadangan: contoh kalimat, kata jawaban diganti ____
-        if (qw.example != null && !qw.example.trim().isEmpty()) {
-            return "Hint: \"" + samarkanKata(qw.example, qw.word) + "\"";
-        }
-
-        // 3. Tidak ada keduanya
+        // 3. Tidak ada keduanya e
         return null;
     }
 }
