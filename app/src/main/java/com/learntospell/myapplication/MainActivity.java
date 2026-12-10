@@ -1,5 +1,8 @@
 package com.learntospell.myapplication;
 
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import java.io.IOException;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 import android.content.Intent;
@@ -36,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
     // Audio
     private Button btnAudio;
     private ProgressBar progressAudio;
-    private AudioPlayer audioPlayer;
+    private MediaPlayer mediaPlayer;
 
     private HashMap<String, String> kamusEasy, kamusMedium, kamusDifficult, kamus;
     private ArrayList<String> kataEasy, kataMedium, kataDifficult, kata;
@@ -119,42 +122,13 @@ public class MainActivity extends AppCompatActivity {
                 bukaHint();
             }
         });
-
         btnAudio = findViewById(R.id.btnAudio);
         progressAudio = findViewById(R.id.progressAudio);
-
-        audioPlayer = new AudioPlayer(new AudioPlayer.Listener() {
-            @Override
-            public void onMemuat() {
-                progressAudio.setVisibility(View.VISIBLE);
-                btnAudio.setEnabled(false);
-            }
-
-            @Override
-            public void onMulaiMain() {
-                progressAudio.setVisibility(View.GONE);
-                btnAudio.setEnabled(true);
-                btnAudio.setText("Putar ulang");
-            }
-
-            @Override
-            public void onGagal() {
-                progressAudio.setVisibility(View.GONE);
-                btnAudio.setEnabled(true);
-                btnAudio.setText("Putar pelafalan");
-                Toast.makeText(MainActivity.this,
-                        "Audio tidak bisa diputar. Periksa koneksi internet.",
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
 
         btnAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                QuestionWord qw = infoSoalOnline.get(soal);
-                if (qw != null && qw.audioUrl != null) {
-                    audioPlayer.putar(qw.audioUrl);
-                }
+                putarAudio();
             }
         });
 
@@ -167,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+
         rvOpsi.setAdapter(adapter);
 
         tombolBerikutnya.setOnClickListener(new View.OnClickListener() {
@@ -364,11 +339,16 @@ public class MainActivity extends AppCompatActivity {
 
         if (soalKe < JUMLAH_SOAL) {
             sudahDijawab = false;
-            // Reset hint untuk soal baru
+
+            // Reset hint dan audio untuk soal baru
+            lepasAudio();
             hintSudahDibuka = false;
             textHint.setVisibility(View.GONE);
-            perbaruiTombolHint();
-            resetTombolAudio();   // soal baru: hentikan audio soal lama
+
+            opsiJawaban = new ArrayList<>();
+            soal = null;
+            textHasil.setText("");
+            panelPenjelasan.setVisibility(View.GONE);
             opsiJawaban = new ArrayList<>();
             soal = null;
             textHasil.setText("");
@@ -457,14 +437,6 @@ public class MainActivity extends AppCompatActivity {
         btnHint.setText("Hint (" + hintManager.getSisaHint() + ")");
         btnHint.setEnabled(!sudahDijawab && !hintSudahDibuka && hintManager.getSisaHint() > 0);
     }
-
-    private void resetTombolAudio() {
-        audioPlayer.berhenti();
-        progressAudio.setVisibility(View.GONE);
-        btnAudio.setEnabled(true);
-        btnAudio.setText("Putar pelafalan");
-    }
-
         private void waktuHabis() {
         sudahDijawab = true;
         perbaruiTombolHint(); // nonaktifkan tombol hint saat waktu habis
@@ -480,6 +452,7 @@ public class MainActivity extends AppCompatActivity {
     private void tampilkanPanelPenjelasan() {
         if (modeOffline) {
             panelPenjelasan.setVisibility(View.GONE);
+            btnAudio.setVisibility(View.GONE);
             return;
         }
 
@@ -495,6 +468,74 @@ public class MainActivity extends AppCompatActivity {
                 textContoh.setVisibility(View.GONE);
             }
         }
+    }
+
+    private void putarAudio() {
+        QuestionWord qw = infoSoalOnline.get(soal);
+        if (qw == null || qw.audioUrl == null || qw.audioUrl.trim().isEmpty()) return;
+
+        // Sebagian URL dari API diawali "//" tanpa https
+        String url = qw.audioUrl.trim();
+        if (url.startsWith("//")) url = "https:" + url;
+
+        lepasAudio();
+        btnAudio.setEnabled(false);
+        btnAudio.setText("Memuat...");
+        progressAudio.setVisibility(View.VISIBLE);
+
+        mediaPlayer = new MediaPlayer();
+        try {
+            mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build());
+            mediaPlayer.setDataSource(url);
+
+            // Suara siap diputar
+            mediaPlayer.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override
+                public void onPrepared(MediaPlayer mp) {
+                    progressAudio.setVisibility(View.GONE);
+                    btnAudio.setText("Memutar...");
+                    mp.start();
+                }
+            });
+            // Suara selesai
+            mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer mp) {
+                    resetTombolAudio();
+                }
+            });
+            // Terjadi error saat memutar
+            mediaPlayer.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer mp, int what, int extra) {
+                    Toast.makeText(MainActivity.this, "Audio tidak dapat diputar.", Toast.LENGTH_SHORT).show();
+                    lepasAudio();
+                    return true;
+                }
+            });
+
+            mediaPlayer.prepareAsync(); // berjalan di background, UI tidak membeku
+        } catch (IOException e) {
+            Toast.makeText(this, "Audio tidak dapat diputar.", Toast.LENGTH_SHORT).show();
+            lepasAudio();
+        }
+    }
+
+    private void resetTombolAudio() {
+        btnAudio.setEnabled(true);
+        btnAudio.setText("Putar pelafalan");
+        progressAudio.setVisibility(View.GONE);
+    }
+
+    private void lepasAudio() {
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+        resetTombolAudio();
     }
 
     public QuestionWord getQuestionWordSaatIni() {
@@ -573,13 +614,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        resetTombolAudio();
+        lepasAudio();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        audioPlayer.berhenti();
+        lepasAudio();
     }
 
     @Override
