@@ -654,7 +654,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
+    protected void onSaveInstanceState (@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_SKOR_BENAR, skorBenar);
         outState.putInt(KEY_SKOR_SALAH, skorSalah);
