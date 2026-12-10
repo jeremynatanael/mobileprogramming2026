@@ -12,6 +12,8 @@ public class HintManager {
     private static final String NAMA_PREF = "hint_prefs";
     private static final String KEY_SISA = "sisa_hint";
     private static final String KEY_TOTAL = "total_hint_dipakai";
+    private static final String KEY_STREAK = "streak_benar";
+    public static final int STREAK_UNTUK_BONUS = 3;
 
     private final SharedPreferences prefs;
 
@@ -39,9 +41,34 @@ public class HintManager {
         return true;
     }
 
+    // Dipanggil saat jawaban benar. Mengembalikan true jika dapat bonus 1 hint.
+    public boolean catatJawabanBenar() {
+        int streak = prefs.getInt(KEY_STREAK, 0) + 1;
+        SharedPreferences.Editor editor = prefs.edit();
+
+        if (streak >= STREAK_UNTUK_BONUS) {
+            editor.putInt(KEY_STREAK, 0);
+            editor.putInt(KEY_SISA, getSisaHint() + 1);
+            editor.apply();
+            return true;
+        }
+
+        editor.putInt(KEY_STREAK, streak);
+        editor.apply();
+        return false;
+    }
+
+    // Dipanggil saat jawaban salah atau waktu habis
+    public void catatJawabanSalah() {
+        prefs.edit().putInt(KEY_STREAK, 0).apply();
+    }
+
     // Dipanggil saat sesi baru dimulai
     public void resetSesi() {
-        prefs.edit().putInt(KEY_SISA, JATAH_PER_SESI).apply();
+        prefs.edit()
+                .putInt(KEY_SISA, JATAH_PER_SESI)
+                .putInt(KEY_STREAK, 0)
+                .apply();
     }
 
     // Ganti kata jawaban di dalam kalimat contoh dengan ____
@@ -53,12 +80,18 @@ public class HintManager {
     // Teks hint untuk satu soal; null jika tidak ada hint sama sekali
     public static String buatTeksHint(QuestionWord qw) {
         if (qw == null) return null;
-        if (qw.example != null && !qw.example.trim().isEmpty()) {
-            return "Hint: \"" + samarkanKata(qw.example, qw.word) + "\"";
-        }
+
+        // 1. Prioritas pertama: sinonim
         if (qw.synonym != null && !qw.synonym.trim().isEmpty()) {
             return "Hint (sinonim): " + qw.synonym;
         }
+
+        // 2. Cadangan: contoh kalimat, kata jawaban diganti ____
+        if (qw.example != null && !qw.example.trim().isEmpty()) {
+            return "Hint: \"" + samarkanKata(qw.example, qw.word) + "\"";
+        }
+
+        // 3. Tidak ada keduanya
         return null;
     }
 }

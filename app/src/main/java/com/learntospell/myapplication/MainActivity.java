@@ -364,6 +364,10 @@ public class MainActivity extends AppCompatActivity {
 
         if (soalKe < JUMLAH_SOAL) {
             sudahDijawab = false;
+            // Reset hint untuk soal baru
+            hintSudahDibuka = false;
+            textHint.setVisibility(View.GONE);
+            perbaruiTombolHint();
             resetTombolAudio();   // soal baru: hentikan audio soal lama
             opsiJawaban = new ArrayList<>();
             soal = null;
@@ -386,6 +390,16 @@ public class MainActivity extends AppCompatActivity {
             textSoal.setText(soal);
             adapter.setOpsi(opsiJawaban, opsiJawaban.indexOf(kamus.get(soal)));
 
+            // Atur visibilitas Hint & Audio sejak soal ditampilkan
+            perbaruiTombolHint();
+            if (!modeOffline) {
+                QuestionWord qw = infoSoalOnline.get(soal);
+                boolean adaAudio = qw != null && qw.audioUrl != null && !qw.audioUrl.trim().isEmpty();
+                btnAudio.setVisibility(adaAudio ? View.VISIBLE : View.GONE);
+            } else {
+                btnAudio.setVisibility(View.GONE);
+            }
+
             sisaMs = DURASI_SOAL;
             mulaiTimer(sisaMs);
         } else {
@@ -396,17 +410,23 @@ public class MainActivity extends AppCompatActivity {
     private void periksaJawaban(int position) {
         sudahDijawab = true;
         hentikanTimer();
+        perbaruiTombolHint(); // nonaktifkan tombol hint setelah dijawab
         adapter.tandaiJawaban(position);
         String benar = kamus.get(soal);
         String diklik = opsiJawaban.get(position);
         if (diklik.equals(benar)) {
             skorBenar++;
             textHasil.setText("Benar!");
+            if (hintManager.catatJawabanBenar()) {
+                Toast.makeText(this, "Streak 3 benar! Bonus +1 hint", Toast.LENGTH_SHORT).show();
+            }
         } else {
             skorSalah++;
             textHasil.setText("Salah. Jawaban benar: " + benar);
+            hintManager.catatJawabanSalah();
         }
         updateSkor();
+        perbaruiTombolHint();
         tampilkanPanelPenjelasan();
     }
 
@@ -445,21 +465,21 @@ public class MainActivity extends AppCompatActivity {
         btnAudio.setText("Putar pelafalan");
     }
 
-    private void waktuHabis() {
+        private void waktuHabis() {
         sudahDijawab = true;
+        perbaruiTombolHint(); // nonaktifkan tombol hint saat waktu habis
         skorSalah++;
+        hintManager.catatJawabanSalah();
         updateSkor();
         adapter.tandaiWaktuHabis();
         textHasil.setText("Waktu habis. Jawaban benar: " + kamus.get(soal));
+        perbaruiTombolHint();
         tampilkanPanelPenjelasan();
     }
 
     private void tampilkanPanelPenjelasan() {
         if (modeOffline) {
             panelPenjelasan.setVisibility(View.GONE);
-            hintSudahDibuka = false;
-            textHint.setVisibility(View.GONE);
-            perbaruiTombolHint();
             return;
         }
 
@@ -474,8 +494,6 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 textContoh.setVisibility(View.GONE);
             }
-            boolean adaAudio = qw.audioUrl != null && !qw.audioUrl.trim().isEmpty();
-            btnAudio.setVisibility(adaAudio ? View.VISIBLE : View.GONE);
         }
     }
 
