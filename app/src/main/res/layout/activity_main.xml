@@ -123,14 +123,41 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/vocab" />
 
-        <Button
-            android:id="@+id/btnHint"
-            android:layout_width="wrap_content"
+        <!-- Baris tombol Hint & Audio (muncul saat soal tampil) -->
+        <LinearLayout
+            android:id="@+id/slotTombolOrangC"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Hint"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/hasil" />
+            app:layout_constraintTop_toBottomOf="@id/hasil">
+
+            <Button
+                android:id="@+id/btnHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Hint" />
+
+            <ProgressBar
+                android:id="@+id/progressAudio"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnAudio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Putar pelafalan"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textHint"
@@ -143,7 +170,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnHint" />
+            app:layout_constraintTop_toBottomOf="@id/slotTombolOrangC" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/opsi"
@@ -188,30 +215,7 @@
                 android:textStyle="italic" />
 
             <!-- Tempat kosong (slot) untuk tombol Hint & Audio yang akan dipasang Orang C -->
-            <LinearLayout
-                android:id="@+id/slotTombolOrangC"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="end|center_vertical"
-                android:orientation="horizontal">
 
-                <ProgressBar
-                    android:id="@+id/progressAudio"
-                    style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginEnd="8dp"
-                    android:visibility="gone" />
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnAudio"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Putar Audio"
-                android:visibility="gone" />
 
         </LinearLayout>
 
