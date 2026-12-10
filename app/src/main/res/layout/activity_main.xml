@@ -154,7 +154,7 @@
                 android:id="@+id/btnAudio"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Putar pelafalan"
+                android:text="Play Audio"
                 android:visibility="gone" />
 
         </LinearLayout>

@@ -565,7 +565,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void resetTombolAudio() {
         btnAudio.setEnabled(true);
-        btnAudio.setText("Putar pelafalan");
+        btnAudio.setText("Play Audio");
         progressAudio.setVisibility(View.GONE);
     }
 
