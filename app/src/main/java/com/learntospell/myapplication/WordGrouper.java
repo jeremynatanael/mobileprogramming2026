@@ -79,7 +79,13 @@ public class WordGrouper {
     private static String cariAudio(WordEntry entry) {
         if (entry.phonetics == null) return null;
         for (Phonetic p : entry.phonetics) {
-            if (ada(p.audio)) return p.audio;
+            if (ada(p.audio)) {
+                String url = p.audio.trim();
+                if (url.startsWith("//")) {
+                    url = "https:" + url;
+                }
+                return url;
+            }
         }
         return null;
     }
